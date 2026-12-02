@@ -278,11 +278,15 @@ class ROS2Transport(Transport):
                 # Mobile-only ROS 2 base: home commands zero twist
                 try:
                     backend.publish_twist(self._cfg.cmd_vel_topic, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
+                except TransportError:
+                    raise
                 except Exception as exc:
                     raise TransportError(TransportErrorCode.IO_ERROR, f"publish_twist failed: {exc}") from exc
                 return GoalResult(reached=True, state=self.read_state(), detail={"action": "zero_twist"})
             try:
                 backend.publish_joint_positions(self._cfg.joint_cmd_topic, home)
+            except TransportError:
+                raise
             except Exception as exc:
                 raise TransportError(TransportErrorCode.IO_ERROR, f"publish_joint_positions failed: {exc}") from exc
             return GoalResult(reached=True, state=self.read_state(), detail={"topic": self._cfg.joint_cmd_topic, "home": True})

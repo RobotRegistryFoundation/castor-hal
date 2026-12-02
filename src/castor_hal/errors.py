@@ -34,10 +34,10 @@ class TransportErrorCode(str, Enum):
     NOT_CONNECTED = "not_connected"      # open() not called / link down
     UNSUPPORTED_GOAL = "unsupported_goal"  # this transport can't accept this GoalKind (a refusal)
     INVALID_GOAL = "invalid_goal"        # goal malformed (missing/garbage fields) (a refusal)
-    UNKNOWN_TARGET = "unknown_target"    # a named joint/section/axis the device doesn't have
-    OUT_OF_RANGE = "out_of_range"        # a value outside the device's declared limits
+    UNKNOWN_TARGET = "unknown_target"    # a named joint/section/axis the device doesn't have (a refusal)
+    OUT_OF_RANGE = "out_of_range"        # a value outside the device's declared limits (a refusal)
     TIMEOUT = "timeout"                  # the device didn't reach/ack in time
-    ESTOPPED = "estopped"                # a command refused because the transport is stopped
+    ESTOPPED = "estopped"                # a command refused because the transport is stopped (a refusal)
     IO_ERROR = "io_error"               # serial/CAN/socket wire failure
     INTERNAL = "internal"                # an unexpected adapter bug
 
