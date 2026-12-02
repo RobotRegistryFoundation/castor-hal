@@ -48,6 +48,19 @@ STOPS = {"estop", "stop", "emergency_stop", "halt"}
 FAKE_MOTION = {"move", "set_joint_positions", "joint_positions", "home", "go_home"}
 
 
+def _footer(key, body: str, kid: str) -> str:
+    """A ROBOT-MD-SIG footer the installed robot-md-gateway accepts: v2 (signed
+    over its MANIFEST_SIG_CONTEXT + body) when the gateway has it, else the
+    pre-v2 footer over the bare body."""
+    try:
+        from robot_md_gateway.manifest_provenance import MANIFEST_SIG_CONTEXT
+    except ImportError:
+        sig = base64.b64encode(key.sign(body.encode("utf-8"))).decode("ascii")
+        return f"<!-- ROBOT-MD-SIG kid={kid} sig={sig} -->"
+    sig = base64.b64encode(key.sign(MANIFEST_SIG_CONTEXT + body.encode("utf-8"))).decode("ascii")
+    return f"<!-- ROBOT-MD-SIG v=2 kid={kid} sig={sig} -->"
+
+
 @pytest.fixture
 def signed():
     """(signing key, resolver): a throwaway Ed25519 key, and the resolver the
@@ -71,9 +84,8 @@ def manifest(tmp_path, signed):
     then a ROBOT-MD-SIG footer."""
     key, _ = signed
     body = "---\nmetadata:\n  robot_name: castor-hal-test\n---\n\n# castor-hal test\n"
-    signature = base64.b64encode(key.sign(body.encode("utf-8"))).decode("ascii")
     path = tmp_path / "ROBOT.md"
-    path.write_text(f"{body}\n<!-- ROBOT-MD-SIG kid={KID} sig={signature} -->\n")
+    path.write_text(f"{body}\n{_footer(key, body, KID)}\n")
     return str(path)
 
 
